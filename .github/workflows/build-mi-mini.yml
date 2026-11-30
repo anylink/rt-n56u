@@ -54,12 +54,13 @@ jobs:
                      ADGUARDHOME IPT2SOCKS MICROSOCKS SRELAY WYY WYYBIN ZEROTIER \
                      UVC SERIAL AUDIO LPRD U2EC TCPDUMP HDPARM PARTED SMBD SMBD36 FTPD \
                      EAP_PEAP SFTP XUPNPD FFMPEG_NEW ARIA ARIA_WEB_CONTROL DOGCOM MINIEAP \
-                     NJIT_CLIENT NAPT66 VLMCSD TTYD LRZSZ HTOP NANO IPERF3 MTR SOCAT; do
+                     NJIT_CLIENT NAPT66 VLMCSD TTYD LRZSZ HTOP NANO IPERF3 MTR SOCAT \
+                     TROJAN SSSERVER; do
             sed -i "/CONFIG_FIRMWARE_INCLUDE_${opt}=/d" .config
             echo "CONFIG_FIRMWARE_INCLUDE_${opt}=n" >> .config
           done
 
-          for opt in SHADOWSOCKS TROJAN V2RAY; do
+          for opt in SHADOWSOCKS V2RAY; do
             sed -i "/CONFIG_FIRMWARE_INCLUDE_${opt}=/d" .config
             echo "CONFIG_FIRMWARE_INCLUDE_${opt}=y" >> .config
           done
