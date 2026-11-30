@@ -19,7 +19,8 @@ jobs:
           apt-get -y install unzip libtool-bin curl cmake gperf gawk flex bison nano xxd \
             fakeroot cpio git python-docutils gettext automake autopoint texinfo \
             build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev \
-            libmpfr-dev libncurses5-dev libltdl-dev wget ca-certificates sudo p7zip-full bc
+            libmpfr-dev libncurses5-dev libltdl-dev wget ca-certificates sudo p7zip-full bc \
+            kmod rsync autoconf libssl-dev
 
       - name: Checkout
         uses: actions/checkout@v4
