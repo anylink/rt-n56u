@@ -24,12 +24,20 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          apt-get update
-          apt-get -y install unzip libtool-bin curl cmake gperf gawk flex bison nano xxd \
-            fakeroot cpio git python-docutils gettext automake autopoint texinfo \
-            build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev \
-            libmpfr-dev libncurses5-dev libltdl-dev wget ca-certificates sudo p7zip-full bc \
-            kmod rsync autoconf libssl-dev
+          set -e
+          sed -i 's|http://archive.ubuntu.com/ubuntu|http://azure.archive.ubuntu.com/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://azure.archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list
+          for i in 1 2 3 4; do
+            apt-get -o Acquire::Retries=5 update && break || { echo "update retry $i"; sleep 10; }
+          done
+          for i in 1 2 3 4; do
+            apt-get -y -o Acquire::Retries=5 install \
+              unzip libtool-bin curl cmake gperf gawk flex bison nano xxd \
+              fakeroot cpio git python-docutils gettext automake autopoint texinfo \
+              build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev \
+              libmpfr-dev libncurses5-dev libltdl-dev wget ca-certificates sudo p7zip-full bc \
+              kmod rsync autoconf libssl-dev && break || { echo "install retry $i"; apt-get -y -f install || true; sleep 10; }
+          done
+          which depmod 7z bc || true
 
       - name: Checkout
         uses: actions/checkout@v4
