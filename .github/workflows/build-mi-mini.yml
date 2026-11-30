@@ -2,6 +2,15 @@ name: Build Padavan MI-MINI Trojan
 
 on:
   workflow_dispatch:
+    inputs:
+      builds_ver:
+        description: '构建号 3 位数字（决定文件名，如 001）'
+        required: false
+        default: '099'
+      version_pkg:
+        description: '后台显示版本号（如 1.0，留空保持 1.1）'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -40,6 +49,22 @@ jobs:
           fi
           gzip -t "$f"
           ls -lh trunk/tools/go/
+
+      - name: Apply custom version
+        run: |
+          echo "===== 修改前 ====="
+          cat trunk/versions.inc
+          grep -m1 '^VERSIONPKG' trunk/Makefile
+          if [ -n "${{ inputs.builds_ver }}" ]; then
+            sed -i "s/^FIRMWARE_BUILDS_VER=.*/FIRMWARE_BUILDS_VER=${{ inputs.builds_ver }}/" trunk/versions.inc
+          fi
+          sed -i "s/^FIRMWARE_BUILDS_REV=.*/FIRMWARE_BUILDS_REV=$(date +%Y%m%d)/" trunk/versions.inc
+          if [ -n "${{ inputs.version_pkg }}" ]; then
+            sed -i "s/^VERSIONPKG = .*/VERSIONPKG = ${{ inputs.version_pkg }}/" trunk/Makefile
+          fi
+          echo "===== 修改后 ====="
+          cat trunk/versions.inc
+          grep -m1 '^VERSIONPKG' trunk/Makefile
 
       - name: Build firmware
         env:
