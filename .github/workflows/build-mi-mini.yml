@@ -1,0 +1,65 @@
+name: Build Padavan MI-MINI Trojan
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    steps:
+      - name: Prepare environment
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get -y install unzip libtool-bin curl cmake gperf gawk flex bison nano xxd \
+            fakeroot cpio git python-docutils gettext automake autopoint texinfo \
+            build-essential help2man pkg-config zlib1g-dev libgmp3-dev libmpc-dev \
+            libmpfr-dev libncurses5-dev libltdl-dev wget ca-certificates sudo
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download cross toolchain
+        run: |
+          cd toolchain-mipsel
+          sh dl_toolchain.sh
+          mkdir -p /opt/images
+
+      - name: Build firmware
+        env:
+          TNAME: "MI-MINI"
+        run: |
+          cwd=$(pwd)
+          CONFIG_TOOLCHAIN_DIR=${cwd//\//\\\/}\\/toolchain-mipsel
+          cd trunk
+          cp -f configs/templates/${TNAME}.config .config
+
+          for opt in MENTOHUST SCUTCLIENT SSSERVER DNSFORWARDER ADBYBY FRPC FRPS TUNSAFE \
+                     ALIDDNS SMARTDNS SMARTDNSBIN V2RAY KOOLPROXY CADDY CADDYBIN KUMASOCKS \
+                     ADGUARDHOME IPT2SOCKS MICROSOCKS SRELAY WYY WYYBIN ZEROTIER; do
+            sed -i "/CONFIG_FIRMWARE_INCLUDE_${opt}=/d" .config
+            echo "CONFIG_FIRMWARE_INCLUDE_${opt}=n" >> .config
+          done
+
+          for opt in SHADOWSOCKS TROJAN; do
+            sed -i "/CONFIG_FIRMWARE_INCLUDE_${opt}=/d" .config
+            echo "CONFIG_FIRMWARE_INCLUDE_${opt}=y" >> .config
+          done
+
+          sed -i "s/^CONFIG_TOOLCHAIN_DIR=.*$/CONFIG_TOOLCHAIN_DIR=${CONFIG_TOOLCHAIN_DIR}/g" .config
+
+          ./clear_tree_simple
+          ./build_firmware_modify ${TNAME} 0
+
+          ls -lh images/
+          mkdir -p "${GITHUB_WORKSPACE}/out"
+          cp -f images/*.trx "${GITHUB_WORKSPACE}/out/"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: padavan-MI-MINI-trojan
+          path: out/*.trx
+          if-no-files-found: error
