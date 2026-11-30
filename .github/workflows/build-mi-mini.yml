@@ -58,7 +58,7 @@ jobs:
           if [ -n "${{ inputs.builds_ver }}" ]; then
             sed -i "s/^FIRMWARE_BUILDS_VER=.*/FIRMWARE_BUILDS_VER=${{ inputs.builds_ver }}/" trunk/versions.inc
           fi
-          sed -i "s/^FIRMWARE_BUILDS_REV=.*/FIRMWARE_BUILDS_REV=$(date +%Y%m%d)/" trunk/versions.inc
+          sed -i "s/^FIRMWARE_BUILDS_REV=.*/FIRMWARE_BUILDS_REV=$(TZ=Asia/Shanghai date +%Y%m%d)/" trunk/versions.inc
           if [ -n "${{ inputs.version_pkg }}" ]; then
             sed -i "s/^VERSIONPKG = .*/VERSIONPKG = ${{ inputs.version_pkg }}/" trunk/Makefile
           fi
@@ -96,9 +96,15 @@ jobs:
           ./clear_tree_simple
           ./build_firmware_modify ${TNAME} 0
 
-          ls -lh images/
+          BUILDDATE=$(TZ=Asia/Shanghai date +%Y%m%d)
+          cd images
+          for f in *.trx; do
+            mv -f "$f" "${f%.trx}-${BUILDDATE}.trx"
+          done
+          echo "===== 产物（已加编译日期） ====="
+          ls -lh
           mkdir -p "${GITHUB_WORKSPACE}/out"
-          cp -f images/*.trx "${GITHUB_WORKSPACE}/out/"
+          cp -f *.trx "${GITHUB_WORKSPACE}/out/"
 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
