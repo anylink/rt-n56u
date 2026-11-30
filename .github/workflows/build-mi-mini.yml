@@ -3,6 +3,10 @@ name: Build Padavan MI-MINI Trojan
 on:
   workflow_dispatch:
     inputs:
+      model:
+        description: '机型代号（MI-MINI / NEWIFI3）'
+        required: false
+        default: 'MI-MINI'
       builds_ver:
         description: '构建号 3 位数字（决定文件名，如 001）'
         required: false
@@ -84,7 +88,7 @@ jobs:
 
       - name: Build firmware
         env:
-          TNAME: "MI-MINI"
+          TNAME: ${{ inputs.model }}
         run: |
           cwd=$(pwd)
           CONFIG_TOOLCHAIN_DIR=${cwd//\//\\\/}\\/toolchain-mipsel
@@ -125,6 +129,6 @@ jobs:
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: padavan-MI-MINI-trojan
+          name: padavan-${{ inputs.model }}
           path: out/*.trx
           if-no-files-found: error
