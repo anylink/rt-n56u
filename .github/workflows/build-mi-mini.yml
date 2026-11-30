@@ -114,6 +114,17 @@ jobs:
           sed -i "s/^CONFIG_TOOLCHAIN_DIR=.*$/CONFIG_TOOLCHAIN_DIR=${CONFIG_TOOLCHAIN_DIR}/g" .config
 
           ./clear_tree_simple
+
+          if [ -d ../custom/romfs ]; then
+            echo "===== 注入自定义文件 ====="
+            find ../custom/romfs -type f | sed 's|^\.\./custom/romfs|  固件内路径:|'
+            cp -a ../custom/romfs/. romfs/
+            chmod -R 755 romfs/usr/bin romfs/usr/sbin 2>/dev/null || true
+            chmod -R 755 romfs/etc/storage 2>/dev/null || true
+          else
+            echo "===== 无 custom/romfs，跳过注入 ====="
+          fi
+
           ./build_firmware_modify ${TNAME} 0
 
           BUILDDATE=$(TZ=Asia/Shanghai date +%Y%m%d)
